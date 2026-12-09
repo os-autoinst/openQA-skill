@@ -106,7 +106,7 @@ openqa-cli api --host https://openqa.opensuse.org -X POST jobs/<id>/restart
   openqa-cli api --host https://openqa.opensuse.org -X POST jobs/<id>/restart set=PUBLIC_CLOUD_REGION=europe-west4
   ```
 
-- The restart still sets `clone_id`, so the new job replaces the old one in the build; `openqa-clone-job` with changed settings does not. -> references/clone-and-run.md "Reproduce a failure"
+- It still replaces the job in the build. -> references/openqa-model.md "Clone chain"
 
 ## Clusters in review
 

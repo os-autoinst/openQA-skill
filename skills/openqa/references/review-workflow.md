@@ -106,7 +106,7 @@ openqa-cli api --host https://openqa.opensuse.org -X POST jobs/<id>/restart
   openqa-cli api --host https://openqa.opensuse.org -X POST jobs/<id>/restart set=PUBLIC_CLOUD_REGION=europe-west4
   ```
 
-- It still replaces the job in the build. -> references/openqa-model.md "Clone chain"
+- The clone takes the job's place in the build; a settings-only clone does not. -> references/openqa-model.md "Clone chain"
 
 ## Clusters in review
 

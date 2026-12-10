@@ -96,17 +96,17 @@ openqa-cli api --host https://openqa.opensuse.org -X POST jobs/<id>/restart
 | Fix merged, asset republished | restart to confirm (uses current test code and needles unless the job pins a Git ref) |
 | openQA restarted it already | read the clone. -> references/openqa-model.md "Automatic restarts" |
 
-- The clone replaces the restarted job in the build counters: a passing clone clears the failure; a failing one with the same failed modules inherits the bugref by carry-over.
+- The clone replaces the restarted job in the build counters: a passing clone clears the failure; a failing one with the same failed modules inherits the bugref by carry-over. -> references/openqa-model.md "Clone chain"
 - Dependencies restart too: children always; parallel parents and siblings always; a directly chained parent always; a chained parent only when it was not ok. Limit with `skip_parents=1` (restart a child alone), `skip_children=1`, `skip_ok_result_children=1` (restart a parent without its ok children).
 - Restart a Public Cloud upload parent, not its child, when the image must be uploaded again because it was auto-cleaned.
 - Two failures at the same step are deterministic: never restart again for a pass.
-- **A plain restart copies the job's stored settings**, so a wrong setting survives it. `set=KEY=value` (repeat for more keys) overrides it, and the override reaches every job the restart clones:
+- **A plain restart copies the job's stored settings**, so a wrong setting survives it. `set=KEY=value` (repeatable) overrides it in every clone it makes; a main setting (`BUILD`, `TEST`, ...) or `_GROUP` moves the clones out of the build, and a schedule's `vars:` still wins. -> references/scheduling.md "YAML schedules"
+
+  Say why in `comment=`, posted on the old jobs, not the clones; a bugref marks them reviewed:
 
   ```
-  openqa-cli api --host https://openqa.opensuse.org -X POST jobs/<id>/restart set=PUBLIC_CLOUD_REGION=europe-west4
+  openqa-cli api --host https://openqa.opensuse.org -X POST jobs/<id>/restart set=PUBLIC_CLOUD_REGION=europe-west4 comment='Region override: <reason>'
   ```
-
-- The clone takes the job's place in the build; a settings-only clone does not. -> references/openqa-model.md "Clone chain"
 
 ## Clusters in review
 
@@ -186,4 +186,4 @@ Entry: `<job URL> <test>@<machine> <module>: <cause> -> <reference|none>`; victi
 - Per-update waiver, drafted only on explicit request: an `@review:acceptable_for` comment on the not-ok job -> references/review-comments-tickets.md "acceptable_for marker"
 - Aggregate jobs test the updates in their `*_TEST_ISSUES` settings; an older ok job of the scenario that included the update (6 days by default) is accepted too. Suspects: updates in every job failing at that step, minus the last good run's unless rebuilt since.
 
-Sources: openQA lib/OpenQA/{BuildResults,Setup,WebAPI,Jobs/Constants,Schema/Result/Jobs,Schema/ResultSet/Comments,WebAPI/Controller/API/V1/Job}.pm; os-autoinst-scripts README.md, openqa-investigate, openqa-label-known-issues; qem-bot openqabot/{approver,utils,config,types/aggregate}.py; os-autoinst-scripts openqa-llm-investigate; os-autoinst OpenQA/Isotovideo/LLMAnalysis.pm, script/isotovideo
+Sources: openQA lib/OpenQA/{BuildResults,Command,Setup,WebAPI,Jobs/Constants,Schema/Result/Jobs,Schema/ResultSet/Comments,WebAPI/Controller/API/V1/Job}.pm; os-autoinst-scripts README.md, openqa-investigate, openqa-label-known-issues; qem-bot openqabot/{approver,utils,config,types/aggregate}.py; os-autoinst-scripts openqa-llm-investigate; os-autoinst OpenQA/Isotovideo/LLMAnalysis.pm, script/isotovideo

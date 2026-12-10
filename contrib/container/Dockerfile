@@ -77,6 +77,8 @@ RUN mkdir -p /work /home/agent/.config/openqa-skill /home/agent/.config/opencode
 # of their login from the two variables after it. GIT_SSH_COMMAND: ssh reads a
 # user's config from the home directory of the password entry, which podman sets
 # to the work directory; with -F it reads the one file of this image alone.
+# OPENTUI_IMAGE_PROTOCOL: from opencode 2.4.4 the interface waits at start-up
+# for an image-protocol answer that tmux and screen never pass on.
 ENV HOME=/home/agent \
     BASH_ENV=/etc/opencode/shell-env \
     MEMORY_FILE_PATH=/home/agent/.local/share/mcp-memory/memory.jsonl \
@@ -86,7 +88,8 @@ ENV HOME=/home/agent \
     PYTHONDONTWRITEBYTECODE=1 \
     OPENCODE_DISABLE_AUTOUPDATE=1 \
     OPENCODE_DISABLE_PROJECT_CONFIG=1 \
-    OPENCODE_DISABLE_CLAUDE_CODE_SKILLS=1
+    OPENCODE_DISABLE_CLAUDE_CODE_SKILLS=1 \
+    OPENTUI_IMAGE_PROTOCOL=blocks
 WORKDIR /work
 
 RUN image-check

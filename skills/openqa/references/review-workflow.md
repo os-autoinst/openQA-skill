@@ -100,9 +100,9 @@ openqa-cli api --host https://openqa.opensuse.org -X POST jobs/<id>/restart
 - Dependencies restart too: children always; parallel parents and siblings always; a directly chained parent always; a chained parent only when it was not ok. Limit with `skip_parents=1` (restart a child alone), `skip_children=1`, `skip_ok_result_children=1` (restart a parent without its ok children).
 - Restart a Public Cloud upload parent, not its child, when the image must be uploaded again because it was auto-cleaned.
 - Two failures at the same step are deterministic: never restart again for a pass.
-- **A plain restart copies the job's stored settings**, so a wrong setting survives it. `set=KEY=value` (repeatable) overrides it in every clone it makes; a main setting (`BUILD`, `TEST`, ...) or `_GROUP` moves the clones out of the build, and a schedule's `vars:` still wins. -> references/scheduling.md "YAML schedules"
+- **A plain restart keeps the job's settings**, so a wrong one survives. `set=KEY=value` (repeatable) overrides it in every clone it makes; a new `BUILD` or `VERSION` puts the clones in another build, `TEST`, `MACHINE`, ... in another scenario, `_GROUP` in another group; a schedule's `vars:` still wins. -> references/scheduling.md "YAML schedules"
 
-  Say why in `comment=`, posted on the old jobs, not the clones; a bugref marks them reviewed:
+  Say why in `comment=`, posted on the old jobs, not the clones:
 
   ```
   openqa-cli api --host https://openqa.opensuse.org -X POST jobs/<id>/restart set=PUBLIC_CLOUD_REGION=europe-west4 comment='Region override: <reason>'

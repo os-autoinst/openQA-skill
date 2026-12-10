@@ -15,7 +15,12 @@ policy=/home/agent/.config/opencode/openqa-policy.md
 scratch=$(mktemp -d)
 # opencode and its runtime leave files in the temporary directory; from 2.3.0
 # its pty daemon puts its socket directory below /tmp whatever TMPDIR says.
+# opencode 2.4.4 on Tumbleweed still leaves /tmp/opencode-pty-<uid>; the check
+# removes it at the end unless it was there before.
 export TMPDIR=$scratch OPENCODE_PTY_SOCKET_DIR=$scratch/pty
+pty_dir=/tmp/opencode-pty-$(id -u)
+pty_before=
+if [ -e "$pty_dir" ] || [ -L "$pty_dir" ]; then pty_before=1; fi
 server=
 model=
 planted=
@@ -445,9 +450,15 @@ done
 [ "$(cat "$scratch/shell-password" 2>/dev/null)" = unset ] ||
 	fail "a command the server runs starts with the server password"
 
+# The check's own server, and the pty directory opencode left for it.
+kill "$server" 2>/dev/null || true
+wait "$server" 2>/dev/null || true
+server=
+[ -n "$pty_before" ] || rm -rf "$pty_dir"
+
 # A container starts with a copy of the image's /tmp, owned by root, and a new
 # scratch volume with a copy of its /var/tmp.
-left=$(find /tmp /var/tmp -mindepth 1 -maxdepth 1 ! -path "$scratch" -print -quit)
+left=$(find /tmp /var/tmp -mindepth 1 -maxdepth 1 ! -path "$scratch" -printf '%p ')
 [ -z "$left" ] || fail "left in /tmp or /var/tmp: $left"
 
 echo "image-check: ok"

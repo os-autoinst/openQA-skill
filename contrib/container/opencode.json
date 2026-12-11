@@ -563,6 +563,16 @@
       "effect": "deny"
     },
     {
+      "action": "machine_forward",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "artifact_publish",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
       "action": "shell",
       "resource": "*opencode auth*",
       "effect": "deny"
@@ -615,6 +625,16 @@
     {
       "action": "shell",
       "resource": "*opencode pair*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*opencode machine*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*opencode login*",
       "effect": "deny"
     },
     {

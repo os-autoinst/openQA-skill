@@ -181,6 +181,8 @@ allow	gh pr list -R o/r --author @me --json number,statusCheckRollup
 ask	gh api -H 'x-http-method-override: POST' repos/o/r/issues
 deny	opencode models
 deny	opencode debug config
+deny	/usr/bin/opencode machine list
+deny	env opencode login
 # The Bugzilla tools that write, as its server names them.
 ask	TOOL {"name":"bugzilla_add_comment","args":{"bug_id":1,"comment":"x"}}
 ask	TOOL {"name":"bugzilla_update_bug_status","args":{"bug_id":1,"status":"RESOLVED"}}

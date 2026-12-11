@@ -323,6 +323,8 @@ deny shell *OPENQA_API_SECRET*
 deny edit *.local/share/opencode*
 deny shell opencode *
 deny opencode_* *
+deny machine_forward *
+deny artifact_publish *
 deny shell *opencode auth*
 deny shell *opencode.db*
 deny read *opencode.db*
@@ -334,6 +336,8 @@ deny shell *opencode mini*
 deny shell *opencode session*
 deny shell *opencode service*
 deny shell *opencode pair*
+deny shell *opencode machine*
+deny shell *opencode login*
 deny shell *opencode*--server*
 deny shell *opencode*--standalone*
 deny shell *OPENCODE_PASSWORD*

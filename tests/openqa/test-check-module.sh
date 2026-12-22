@@ -74,8 +74,8 @@ check "bad_header.pm: rules that exclude the ones in bad.pm" "1 header-copyright
 1 no-base" "$(lint tests/console/bad_header.pm | brief)"
 
 fired=$(lint tests/console/bad.pm tests/console/bad_header.pm | brief | cut -d' ' -f2 | sort)
-check "every listed rule fires exactly once over the two bad fixtures" \
-	"$(lint --list-rules | cut -d' ' -f1 | sort)" "$fired"
+check "every listed rule except header-copyright-year fires exactly once over the two bad fixtures" \
+	"$(lint --list-rules | cut -d' ' -f1 | grep -v '^header-copyright-year$' | sort)" "$fired"
 
 actual=$(lint tests/console/clean.pm tests/console/clean.py)
 check "clean fixtures exit 0" 0 $?
@@ -96,6 +96,18 @@ check "everything disabled exits 0" 0 $?
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/tests/console"
+gitdir="$work/git"
+mkdir -p "$gitdir/tests/console"
+cp tests/console/clean.pm "$gitdir/tests/console/old.pm"
+sed -i 's/# Copyright SUSE LLC/# Copyright 2026 SUSE LLC/' "$gitdir/tests/console/old.pm"
+git -C "$gitdir" init -q
+git -C "$gitdir" -c user.email=test@example.com -c user.name=Test -c commit.gpgsign=false add tests/console/old.pm
+git -C "$gitdir" -c user.email=test@example.com -c user.name=Test -c commit.gpgsign=false commit -qm init
+cp "$gitdir/tests/console/old.pm" "$gitdir/tests/console/new.pm"
+check "header-copyright-year ignores a tracked existing file's year" "" "$(lint "$gitdir/tests/console/old.pm" | grep header-copyright-year)"
+check "header-copyright-year flags an untracked new file's year" "3 header-copyright-year" "$(lint "$gitdir/tests/console/new.pm" | brief)"
+git -C "$gitdir" add tests/console/new.pm
+check "header-copyright-year flags a staged new file's year" "3 header-copyright-year" "$(lint "$gitdir/tests/console/new.pm" | brief)"
 sed "s/check_screen 'desktop', 100;/check_screen 'desktop', 100;    # nocheck: old code/" \
 	tests/console/bad.pm >"$work/tests/console/nocheck.pm"
 check "'# nocheck:' silences check_screen as in CI" "" \

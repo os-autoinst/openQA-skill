@@ -36,8 +36,8 @@ You are the **author** stage. Goal: the smallest module that tests the real prop
 
 Steps:
 
-1. **Look before writing**: is it already tested (`grep -rl <package or feature> tests/ schedule/`)? Extending that module beats a near-duplicate, which CI rejects. Then find siblings in the target directory and a helper for each step you would script (`grep -rn` in `lib/`). Copy the maintainer string and licence id from siblings.
-2. **Scaffold**: `scripts/new-module.py --kind <kind> --path tests/<dir>/<name>.pm --summary ... --maintainer ...`, then fill it in (`--kind console` installs with `trup_apply`, `service` with `trup_reboot`, `transactional` with `trup_call`; year-less Copyright is intended). Every assertion must be able to fail; clean up in one sub called from both hooks.
+1. **Look before writing**: is it already tested (`grep -rl <package or feature> tests/ schedule/`)? Extending that module beats a near-duplicate, which CI rejects. Then find siblings in the target directory and a helper for each step you would script (`grep -rn` in `lib/`). Copy only the licence id; set Maintainer to the requester or actual owner.
+2. **Scaffold**: `scripts/new-module.py --kind <kind> --path tests/<dir>/<name>.pm --summary ... --maintainer '<requester/owner>'`, then fill it in (`--kind console` installs with `trup_apply`, `service` with `trup_reboot`, `transactional` with `trup_call`; year-less Copyright is intended). Every assertion must be able to fail; clean up in one sub called from both hooks.
 3. **Schedule** it in the same change; `scripts/check-schedule.py --repo <checkout> --module <dir>/<name>` must list at least one schedule (exit 1: none).
 4. **Lint**: `scripts/check-module.py <files>`, `scripts/check-schedule.py <yaml>`, `scripts/needle-lint.py <needles>`; then the repository's gates -> contributing-gates.md "Local gate order". `check-schedule.py` prints errors first, at most `--max-findings` lines (`summary:` counts all), `name:` = basename only for files new in git (`--all-conventions`: all). Fix findings, disable no rule.
 

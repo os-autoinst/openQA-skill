@@ -55,7 +55,7 @@ Template fields and the `PLACEHOLDER` first line (#26672) -> references/contribu
 3. Optional `- Related failure: <job URL>#step/<module>/<n>`
 4. Optional related PR: job-group change, preceding PR
 5. `- Needles:` -> "Needles and drafts"
-6. `- Verification run:` labelled links; "in comment below" for big matrices (#26342)
+6. `- Verification run:` labelled SVG badge links (step deep link; -> "Verification runs"); "in comment below" for big matrices (#26342)
 
 ## Ticket references
 | Where | Form |
@@ -80,7 +80,7 @@ A failing-job link replaces the ticket on small fixes (#26720).
 - regression runs of existing jobs using a touched shared module (#25889); one run per lib consumer (#26083), per provider under `lib/publiccloud/` (#26642)
 - each new branch, incl. a simulated failure (#25205); JeOS and maintenance families sharing the scheduler (#24920)
 
-**Links:** proving step `..#step/<module>/<n>`; matrix `https://<host>/tests/overview?distri=sle&version=<v>&build=<user>%2Fos-autoinst-distri-opensuse%23<PR>` (the helper script's `BUILD`). Label each link product -> arch; annotate "25/26 pass, 1 product bug" (#26609). Use an instance reviewers can open.
+**Links:** use openQA SVG badge markdown in GitHub PRs: `[![<label>](https://<host>/tests/<id>/badge?label=<label>)](https://<host>/tests/<id>#step/<module>/<n>)`; link to the proving step, badge image `/tests/<id>/badge` with optional `label`, `openqa-clone-job --badge` prints it. Matrix: `https://<host>/tests/overview?distri=sle&version=<v>&build=<user>%2Fos-autoinst-distri-opensuse%23<PR>` (helper's `BUILD`), overview badge `/tests/overview/badge`. Label each link product -> arch; annotate "25/26 pass, 1 product bug" (#26609). Use an instance reviewers can open.
 
 **Etiquette:** keep clones out of production groups with `_GROUP=0` (#25738); skip unrelated broken modules with `EXCLUDE_MODULES=a,b` (#26174); say which runs supersede which; open your run and confirm it shows what the code claims (#25410). No run possible -> say why and give a substitute: failing-step link (#26720), `vars.json` (#25595), short repro. How to clone -> references/clone-and-run.md "Helper script clone"
 

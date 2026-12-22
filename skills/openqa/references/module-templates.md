@@ -21,10 +21,10 @@ Contents: File header; Common shape; Console smoke test; Service test; X11 needl
 
 | Line | Enforced | Rule |
 |---|---|---|
-| `# Copyright ` + text | `check_metadata`; `Copyright (C)`, `(c)`, `©` fail `t/01_style.t` | New file: year-less `# Copyright SUSE LLC` (CONTRIBUTING). Never bump years in existing files or copy a second, legacy copyright-holder line. |
+| `# Copyright ` + text | `check_metadata`; `Copyright (C)`, `(c)`, `©` fail `t/01_style.t`; `check-module.py` flags new file years | New files: year-less `# Copyright SUSE LLC` (CONTRIBUTING). Never bump existing years or copy a second, legacy copyright-holder line. |
 | `# SPDX-License-Identifier: <id>` | colon only (`SPDX-License-Identifier ` + space, verbatim GPL text fail `t/01_style.t`) | Exact id case. Default `FSFAP`; `GPL-2.0-or-later` only where the directory's siblings use it. |
 | `# Summary: ` + text | `check_metadata` | Continuation lines: plain `# ` comments, often a `# - step` list. Update it with the logic. |
-| `# Maintainer: ` + text | `check_metadata` | Must contain `@` or ` at `. Copy the owning team's string verbatim from sibling modules. Review routing comes from `.github/CODEOWNERS`, not this line. |
+| `# Maintainer: ` + text | `check_metadata` | Must contain `@` or ` at `. Use the requester or actual owner; copy a team's spelling when team-owned. Review routing comes from `.github/CODEOWNERS`, not this line. |
 | `# Package: ` | no | Space-separated RPM names. |
 | `# Tags: ` | no | Ticket references: `# Tags: poo#109611`. |
 

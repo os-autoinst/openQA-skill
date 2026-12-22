@@ -11,6 +11,7 @@ Line based: calls split over several lines are not inspected.
 import bisect
 import os
 import re
+import subprocess
 import sys
 
 # python3 -I leaves the script's own directory off sys.path; the sibling modules live there.
@@ -58,9 +59,63 @@ def _empty_strings(text, kinds="\"'", keep=False):
 _PYTHON_TOKEN = re.compile(r"""("{3}|'{3})|"(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?|#.*""")
 
 
+def new_in_git(paths):
+    """Real paths git calls untracked or added; None when git cannot tell (no checkout, no git)."""
+    roots = {}
+    for path in paths:
+        real = os.path.realpath(path)
+        directory = os.path.dirname(real)
+        root = None
+        while directory and directory != os.path.dirname(directory):
+            if os.path.exists(os.path.join(directory, ".git")):
+                root = directory
+                break
+            directory = os.path.dirname(directory)
+        if root is None:
+            return None
+        roots.setdefault(root, []).append(os.path.relpath(real, root))
+    quiet = {
+        "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_NO_LAZY_FETCH": "1",
+        "GIT_ALLOW_PROTOCOL": "",
+    }
+    diff = ["diff", "--cached", "--relative", "--name-only", "-z", "--diff-filter=A"]
+    new = set()
+    for root, pathspecs in roots.items():
+        for command in (
+            ["ls-files", "-z", "--others", "--exclude-standard"],
+            [*diff, "--no-ext-diff", "--no-textconv"],
+        ):
+            try:
+                done = subprocess.run(
+                    [
+                        "git",
+                        "-C",
+                        root,
+                        "-c",
+                        "core.fsmonitor=false",
+                        *command,
+                        "--",
+                        *pathspecs,
+                    ],
+                    capture_output=True,
+                    check=True,
+                    timeout=60,
+                    env={**os.environ, **quiet},
+                )
+            except (OSError, subprocess.SubprocessError):
+                return None
+            names = os.fsdecode(done.stdout).split("\0")
+            new.update(
+                os.path.realpath(os.path.join(root, name)) for name in names if name
+            )
+    return new
+
+
 class Module:
-    def __init__(self, path, text):
+    def __init__(self, path, text, is_new=False):
         self.path = path
+        self.is_new = is_new
         parts = os.path.normpath(path).split(os.sep)
         self.python = path.endswith(".py")
         # The nearest "lib" or "tests" directory decides; anything else is a test module.
@@ -144,6 +199,21 @@ def header_copyright(module):
     return _header(module, r"# Copyright .+"), (
         "no '# Copyright ...' line",
         "add '# Copyright SUSE LLC' (no year in new files)",
+    )
+
+
+@rule(
+    "header-copyright-year",
+    "review",
+    "test",
+    "CONTRIBUTING.md: new files use year-less '# Copyright SUSE LLC'",
+)
+def header_copyright_year(module):
+    if not module.is_new:
+        return [], None
+    return module.grep(r"^#\s*Copyright\b.*\b(?:19|20)\d{2}\b"), (
+        "copyright year in a new file header",
+        "write '# Copyright SUSE LLC' without a year (CONTRIBUTING.md)",
     )
 
 
@@ -803,10 +873,15 @@ def main(argv=None):
     explained = set()
     broken = False
     checked = findings = 0
+    new = new_in_git(args.files)
     for path in args.files:
         try:
             with open(path, encoding="utf-8", errors="replace") as handle:
-                module = Module(path, handle.read())
+                module = Module(
+                    path,
+                    handle.read(),
+                    new is None or os.path.realpath(path) in new,
+                )
         except OSError as error:
             print(
                 one_lines([f"check-module.py: {path}: {error.strerror}"]),

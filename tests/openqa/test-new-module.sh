@@ -63,7 +63,7 @@ next:
   tools/check_metadata tests/console/my_tool.pm
   perl tools/check_os_autoinst_compile tests/console/my_tool.pm
   make test-yaml-valid test-unused-modules-changed   # after the schedule entry is committed
-note: the year-less 'Copyright SUSE LLC' line is intended (CONTRIBUTING.md); do not copy a sibling's year
+note: the year-less 'Copyright SUSE LLC' line is intended (CONTRIBUTING.md); do not copy a sibling's year, and pass the requester/owner as --maintainer
 note: 'make test-compile-changed' and 'make test-metadata-changed' skip new untracked files" "$actual"
 
 before=$(cat tests/console/my_tool.pm)

@@ -289,7 +289,7 @@ def main(argv=None):
     parser.add_argument(
         "--maintainer",
         required=True,
-        help="e.g. 'QE Team <qe-team@example.com>' (must contain @)",
+        help="actual owner/requester, e.g. 'Jane Doe <jane@example.com>' or a team address (must contain @)",
     )
     parser.add_argument(
         "--package",
@@ -396,7 +396,7 @@ def main(argv=None):
     )
     lines.append(
         "note: the year-less 'Copyright SUSE LLC' line is intended (CONTRIBUTING.md); "
-        "do not copy a sibling's year"
+        "do not copy a sibling's year, and pass the requester/owner as --maintainer"
     )
     lines.append(
         "note: 'make test-compile-changed' and 'make test-metadata-changed' skip new untracked files"

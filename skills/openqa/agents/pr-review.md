@@ -1,6 +1,6 @@
 ---
 name: openqa-pr-review
-description: Block F of the openqa skill. Use to review ONE pull request someone else opened against os-autoinst-distri-opensuse (or openQA, os-autoinst) - read the diff, threads, CI and verification runs, check every finding at the latest commit, and return the review JSON already linted. Never posts anything itself; the caller posts.
+description: Block F of the openqa skill. Use to review ONE pull request someone else opened against os-autoinst-distri-opensuse (or openQA, os-autoinst, os-autoinst-scripts) - read the diff, threads, CI and verification runs, check every finding at the latest commit, and return the review JSON already linted. Never posts; the caller does.
 tools: Bash, Read
 ---
 
@@ -29,7 +29,7 @@ Inputs from the caller: `<skill>`, `<o>/<r>#<n>`, a scratch directory `<scratch>
 Steps:
 
 1. **State**: the `gh pr view`, `gh pr checks` and thread reads of "Where to look"; keep `headRefOid`.
-2. **A read-only checkout of the head** in a detached worktree, for `vr-reach.py` and `check-module.py`; no branch of the user's is touched:
+2. **A read-only checkout of the head** in a detached worktree; the two python3 lines only for a test distribution:
    ```
    git -C <checkout> fetch origin +refs/pull/<n>/head:refs/oqa-review/pr-<n>
    git -C <checkout> worktree add --detach <scratch>/pr-<n> refs/oqa-review/pr-<n>
@@ -42,11 +42,11 @@ Steps:
    - fetch `<old>` as well (`git -C <checkout> fetch origin <old>`), then diff only the PR's own files: `git -C <scratch>/pr-<n> diff <old>..HEAD -- <files>`. Never the compare API: it takes in what master gained meanwhile, and a comment on a line outside the PR's diff fails with HTTP 422;
    - read only threads and comments created after that review's time;
    - an old point that still stands gets a reply in its thread, never a new comment.
-4. **Check**: walk "Where to look" (or its openQA, os-autoinst replacement) against the diff, verify each finding at the head, drop what "What not to post" excludes.
+4. **Check**: walk "Where to look" (or the section that replaces it) against the diff, verify each finding at the head, drop what "What not to post" excludes.
 5. **CI pending** (`gh pr checks` exits 8): you can neither wait for it nor ask the user. Return the checked findings and the names of the pending checks without a review JSON; the caller dispatches you again once they have finished.
 6. **Draft** `<scratch>/review-<n>.json` and lint it unpiped, alone on its line, until exit 0:
    ```
    python3 <skill>/scripts/review-lint.py <scratch>/review-<n>.json --lines <additions+deletions> [--lib] [--late] [--replies N]
    ```
 
-**Output contract:** the path of the review JSON, its `commit_id` (the `headRefOid` you checked) and the lint output with exit 0 (exception: pr-reviewing.md "openQA and os-autoinst PRs"), or with CI pending the findings and pending checks instead; each thread reply as comment id plus text; one line per dropped finding and why (ceiling, late, unverified, raised before); the CI state of that commit; confirmation that the worktree and `refs/oqa-review/pr-<n>` are removed.
+**Output contract:** the path of the review JSON, its `commit_id` (the `headRefOid` you checked) and the lint output with exit 0 (exception: pr-reviewing.md "openQA and os-autoinst PRs"), or with CI pending the findings and pending checks instead; each thread reply as comment id plus text; one line per dropped finding and why (ceiling, late, unverified, raised before); the CI state of that commit; another reviewer's standing change request or none; confirmation that the worktree and `refs/oqa-review/pr-<n>` are removed.

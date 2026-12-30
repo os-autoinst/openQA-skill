@@ -839,6 +839,9 @@ inside quotes, backticks, `( )` or `{ }`, a pipeline whose output goes through `
 call inside a term that `.` joins to an earlier command, a line inside a Python triple-quoted string, and
 `script_run`.
 
+`header-copyright-year` reports a year in the copyright header of a new test module (untracked or
+staged-added in git; without git information, all checked modules).
+
 ## check-schedule.py - lint YAML schedules, find who schedules a module (offline)
 
     check-schedule.py --repo CHECKOUT [FILE...] [--strict] [--errors-only] [--max-findings N]
@@ -865,7 +868,8 @@ One line per file and level, messages joined by `; `. Exit 1: errors.
     new-module.py --kind KIND --path tests/DIR/NAME.pm --summary S --maintainer 'Team <t@example.com>' [--package P] [--repo DIR] [--stdout]
 
 KIND: console, container, python, service, transactional, x11, yam-validate. Never overwrites. The
-year-less Copyright line is intended.
+year-less Copyright line is intended. Pass the requester/owner as `--maintainer`, not a copied sibling
+team string by default.
 
 ## refsection.py - one section of a reference
 

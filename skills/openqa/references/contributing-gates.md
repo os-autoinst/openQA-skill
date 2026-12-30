@@ -168,7 +168,7 @@ os-autoinst-distri-opensuse's `AGENTS.md` states: work produced with LLM tool as
 - **First line**: replace with your description; a leftover `PLACEHOLDER` blocks the mergify approval.
 - `- Related ticket:` `https://progress.opensuse.org/issues/<n>`
 - `- Needles:` PR in `os-autoinst/os-autoinst-needles-opensuse`, or drop the bullet.
-- `- Verification run:` job URL down to the step, `/tests/<id>#step/<module>/<n>` -> references/pr-review-rules.md "Verification runs"
+- `- Verification run:` SVG badge markdown linking to the job URL down to the step: `[![<label>](https://<host>/tests/<id>/badge?label=<url-encoded label>)](https://<host>/tests/<id>#step/<module>/<n>)`; `openqa-clone-job --badge` prints it -> references/pr-review-rules.md "Verification runs"
 
 An `openqa: Clone <job URL>` line makes CI clone that job against the PR branch — a write to a shared instance -> references/clone-and-run.md "PR description trigger". The automatic `boot_to_snapshot` CI job does not run your module. Layout -> references/pr-review-rules.md "PR description".
 
